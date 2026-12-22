@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src https://open.engnr.dev https://open.engnr.dev:8443 https://upn.hvactoolbox.app; base-uri 'none'; form-action 'none'">
+  <title>Проверка сети</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f8f7; color: #172521; font: 1rem/1.5 system-ui, sans-serif; }
+    main { max-width: 46rem; margin: auto; padding: 2rem 1rem; }
+    h1 { margin: 0 0 1.25rem; font-size: 1.75rem; line-height: 1.2; }
+    .tools, .actions { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+    label { display: grid; gap: .25rem; }
+    button, select { font: inherit; color: inherit; min-height: 2.75rem; padding: .5rem .85rem; border: 1px solid #aebeb8; border-radius: 6px; background: #fff; }
+    button { cursor: pointer; }
+    button.primary { background: #15573d; color: #fff; border-color: #15573d; }
+    button:disabled { opacity: .63; cursor: default; }
+    button:focus-visible, select:focus-visible { outline: 2px solid #17559f; outline-offset: 3px; }
+    ul { list-style: none; margin: 1.5rem 0; padding: 0; border-top: 1px solid #cad7d1; }
+    li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, auto); gap: .35rem 1rem; padding: .8rem 0; border-bottom: 1px solid #cad7d1; }
+    .result { text-align: right; overflow-wrap: anywhere; }
+    .ok { color: #15573d; }
+    .bad { color: #a12621; }
+    #summary { min-height: 1.5rem; overflow-wrap: anywhere; }
+    textarea { width: 100%; margin-top: .75rem; min-height: 10rem; font: .9rem/1.4 monospace; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Проверка сети</h1>
+    <div class="tools">
+      <label>Подключение
+        <select id="network">
+          <option value="unspecified">Не указано</option>
+          <option value="mobile">Мобильная сеть</option>
+          <option value="wifi">Wi-Fi</option>
+        </select>
+      </label>
+      <button id="run" class="primary" type="button">Проверить сеть</button>
+    </div>
+    <ul id="results" aria-label="Результаты проверки"></ul>
+    <p id="summary" role="status" aria-live="polite"></p>
+    <div class="actions">
+      <button id="copy" type="button" disabled>Скопировать отчёт</button>
+      <button id="download" type="button" disabled>Скачать JSON</button>
+    </div>
+    <textarea id="report" readonly hidden aria-label="Текст отчёта"></textarea>
+  </main>
+  <script>
+    'use strict';
+    const probes = [
+      { id: 'github-https', label: 'GitHub Pages', method: 'page' },
+      { id: 'guide-443', label: 'Инструкция · порт 443', method: 'image', target: 'https://open.engnr.dev/guide-assets/happ.jpg' },
+      { id: 'guide-8443', label: 'Инструкция · порт 8443', method: 'image', target: 'https://open.engnr.dev:8443/guide-assets/happ.jpg' },
+      { id: 'upn-443', label: 'UPN QR · порт 443', method: 'image', target: 'https://upn.hvactoolbox.app/favicon.ico' }
+    ];
+    const byId = id => document.getElementById(id);
+    const summary = byId('summary');
+    const run = byId('run');
+    const copy = byId('copy');
+    const download = byId('download');
+    const box = byId('report');
+    const timeoutMs = 5500;
+    const rows = new Map();
+    let report;
+
+    for (const probe of probes) {
+      const row = document.createElement('li');
+      const name = document.createElement('span');
+      const result = document.createElement('span');
+      name.textContent = probe.label;
+      result.className = 'result';
+      result.textContent = 'Не проверено';
+      row.append(name, result);
+      byId('results').append(row);
+      rows.set(probe.id, result);
+    }
+
+    function freshUrl(target, code) {
+      const url = new URL(target, location.href);
+      url.searchParams.set('check', code);
+      return url;
+    }
+
+    async function pageProbe(code) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(freshUrl('./', code), {
+          cache: 'no-store', credentials: 'omit', signal: controller.signal, redirect: 'error'
+        });
+        if (!response.ok) return 'http_error';
+        return (await response.text()).includes('id="results"') ? 'ok' : 'unexpected_response';
+      } catch (error) {
+        return error.name === 'AbortError' ? 'timeout' : 'unavailable';
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function imageProbe(target, code) {
+      return new Promise(resolve => {
+        const image = new Image();
+        const finish = status => {
+          clearTimeout(timer);
+          image.onload = image.onerror = null;
+          image.removeAttribute('src');
+          resolve(status);
+        };
+        const timer = setTimeout(() => finish('timeout'), timeoutMs);
+        image.onload = () => finish(image.naturalWidth > 0 ? 'ok' : 'unexpected_response');
+        image.onerror = () => finish('unavailable');
+        image.referrerPolicy = 'no-referrer';
+        image.src = freshUrl(target, code).href;
+      });
+    }
+
+    function reportText() {
+      return JSON.stringify(report, null, 2);
+    }
+
+    run.addEventListener('click', async () => {
+      run.disabled = copy.disabled = download.disabled = true;
+      box.hidden = true;
+      summary.textContent = 'Проверяем…';
+      const code = crypto.randomUUID();
+      report = { version: 1, code, started_at: new Date().toISOString(), network: byId('network').value, results: [] };
+      for (const row of rows.values()) {
+        row.className = 'result';
+        row.textContent = 'Ожидание';
+      }
+      const labels = { ok: 'Открывается', timeout: 'Таймаут', unavailable: 'Не загрузилось', http_error: 'Ошибка HTTP', unexpected_response: 'Неожиданный ответ' };
+      for (const probe of probes) {
+        const row = rows.get(probe.id);
+        row.textContent = 'Проверяем…';
+        const start = performance.now();
+        const status = await (probe.method === 'page' ? pageProbe(code) : imageProbe(probe.target, code));
+        const elapsed_ms = Math.round(performance.now() - start);
+        report.results.push({ endpoint: probe.id, status, elapsed_ms });
+        row.classList.add(status === 'ok' ? 'ok' : 'bad');
+        row.textContent = labels[status] + ' · ' + (elapsed_ms / 1000).toFixed(2) + ' с';
+      }
+      report.finished_at = new Date().toISOString();
+      summary.textContent = 'Проверка завершена. Код: ' + code.slice(0, 8);
+      run.disabled = copy.disabled = download.disabled = false;
+    });
+
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(reportText());
+        summary.textContent = 'Отчёт скопирован. Код: ' + report.code.slice(0, 8);
+      } catch {
+        box.value = reportText();
+        box.hidden = false;
+        box.focus();
+        box.select();
+      }
+    });
+
+    download.addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([reportText()], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'network-check-' + report.code.slice(0, 8) + '.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  </script>
+</body>
+</html>
