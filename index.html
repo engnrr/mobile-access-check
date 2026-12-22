@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://www.nlb.si https://www.petrol.si https://www.merkur.si https://www.amd.com https://www.samsung.com https://www.nvidia.com https://www.ibm.com https://global.canon https://www.asus.com https://www.lenovo.com https://www.lg.com https://www.logitech.com https://www.nikon.com https://www.oracle.com https://www.garmin.com; img-src https://open.engnr.dev https://open.engnr.dev:8443 https://upn.hvactoolbox.app; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://upn.hvactoolbox.app https://www.nlb.si https://www.petrol.si https://www.merkur.si https://www.amd.com https://www.samsung.com https://www.nvidia.com https://www.ibm.com https://global.canon https://www.asus.com https://www.lenovo.com https://www.lg.com https://www.logitech.com https://www.nikon.com https://www.oracle.com https://www.garmin.com https://www.bosch.com https://www.siemens.com https://www.mozilla.org https://www.ferrari.com https://www.hp.com; img-src https://open.engnr.dev https://open.engnr.dev:8443; base-uri 'none'; form-action 'none'">
   <title>Проверка сети</title>
   <style>
     * { box-sizing: border-box; }
@@ -15,8 +15,6 @@
     h2 { margin: 1.5rem 0 .4rem; font-size: 1.1rem; }
     .tools, .actions { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
     label { display: grid; gap: .25rem; }
-    .option { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; }
-    .option input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: #15573d; }
     button, select { font: inherit; color: inherit; min-height: 2.75rem; padding: .5rem .85rem; border: 1px solid #aebeb8; border-radius: 6px; background: #fff; }
     button { cursor: pointer; }
     button.primary { background: #15573d; color: #fff; border-color: #15573d; }
@@ -44,16 +42,11 @@
       </label>
       <button id="run" class="primary" type="button">Проверить сеть</button>
     </div>
-    <label class="option"><input id="extended" type="checkbox"> Дополнительные 10 сайтов</label>
+    <p id="summary" role="status" aria-live="polite"></p>
     <h2 id="local-heading">Контроль и наш VPS</h2>
     <ul id="results" aria-labelledby="local-heading"></ul>
-    <h2 id="external-heading">Внешние сайты · прямой HTTPS</h2>
+    <h2 id="external-heading">20 внешних сайтов · прямой HTTPS</h2>
     <ul id="external-results" aria-labelledby="external-heading"></ul>
-    <section id="extended-section" hidden>
-      <h2 id="extended-heading">Дополнительные сайты · прямой HTTPS</h2>
-      <ul id="extended-results" aria-labelledby="extended-heading"></ul>
-    </section>
-    <p id="summary" role="status" aria-live="polite"></p>
     <div class="actions">
       <button id="copy" type="button" disabled>Скопировать отчёт</button>
       <button id="download" type="button" disabled>Скачать JSON</button>
@@ -66,38 +59,41 @@
       { id: 'github-https', label: 'GitHub Pages', method: 'page' },
       { id: 'guide-443', label: 'Инструкция · порт 443', method: 'image', target: 'https://open.engnr.dev/guide-assets/happ.jpg' },
       { id: 'guide-8443', label: 'Инструкция · порт 8443', method: 'image', target: 'https://open.engnr.dev:8443/guide-assets/happ.jpg' },
-      { id: 'upn-443', label: 'UPN QR · порт 443', method: 'image', target: 'https://upn.hvactoolbox.app/favicon.ico' },
-      { id: 'nlb-si', label: 'NLB · nlb.si', method: 'head', target: 'https://www.nlb.si/' },
-      { id: 'petrol-si', label: 'Petrol · petrol.si', method: 'head', target: 'https://www.petrol.si/' },
-      { id: 'merkur-si', label: 'Merkur · merkur.si', method: 'head', target: 'https://www.merkur.si/' },
-      { id: 'amd-com', label: 'AMD · amd.com', method: 'head', target: 'https://www.amd.com/' },
-      { id: 'samsung-com', label: 'Samsung · samsung.com', method: 'head', target: 'https://www.samsung.com/' }
+      { id: 'upn-443', label: 'UPN QR · порт 443', method: 'head', target: 'https://upn.hvactoolbox.app/' }
     ];
-    const extendedProbes = [
-      { id: 'nvidia-com', label: 'NVIDIA · nvidia.com', target: 'https://www.nvidia.com/' },
-      { id: 'ibm-com', label: 'IBM · ibm.com', target: 'https://www.ibm.com/' },
-      { id: 'global-canon', label: 'Canon · global.canon', target: 'https://global.canon/' },
+    const externalProbes = [
+      { id: 'nlb-si', label: 'NLB · nlb.si', target: 'https://www.nlb.si/' },
+      { id: 'petrol-si', label: 'Petrol · petrol.si', target: 'https://www.petrol.si/' },
+      { id: 'merkur-si', label: 'Merkur · merkur.si', target: 'https://www.merkur.si/' },
+      { id: 'amd-com', label: 'AMD · amd.com', target: 'https://www.amd.com/en.html' },
+      { id: 'samsung-com', label: 'Samsung · samsung.com', target: 'https://www.samsung.com/si/' },
+      { id: 'nvidia-com', label: 'NVIDIA · nvidia.com', target: 'https://www.nvidia.com/en-us/' },
+      { id: 'ibm-com', label: 'IBM · ibm.com', target: 'https://www.ibm.com/us-en' },
+      { id: 'global-canon', label: 'Canon · global.canon', target: 'https://global.canon/en/' },
       { id: 'asus-com', label: 'ASUS · asus.com', target: 'https://www.asus.com/' },
-      { id: 'lenovo-com', label: 'Lenovo · lenovo.com', target: 'https://www.lenovo.com/' },
-      { id: 'lg-com', label: 'LG · lg.com', target: 'https://www.lg.com/' },
-      { id: 'logitech-com', label: 'Logitech · logitech.com', target: 'https://www.logitech.com/' },
+      { id: 'lenovo-com', label: 'Lenovo · lenovo.com', target: 'https://www.lenovo.com/us/en/' },
+      { id: 'lg-com', label: 'LG · lg.com', target: 'https://www.lg.com/global/' },
+      { id: 'logitech-com', label: 'Logitech · logitech.com', target: 'https://www.logitech.com/en-us' },
       { id: 'nikon-com', label: 'Nikon · nikon.com', target: 'https://www.nikon.com/' },
-      { id: 'oracle-com', label: 'Oracle · oracle.com', target: 'https://www.oracle.com/' },
-      { id: 'garmin-com', label: 'Garmin · garmin.com', target: 'https://www.garmin.com/' }
-    ].map(probe => ({ ...probe, method: 'head', extended: true }));
+      { id: 'oracle-com', label: 'Oracle · oracle.com', target: 'https://www.oracle.com/database/' },
+      { id: 'garmin-com', label: 'Garmin · garmin.com', target: 'https://www.garmin.com/en-US/' },
+      { id: 'bosch-com', label: 'Bosch · bosch.com', target: 'https://www.bosch.com/' },
+      { id: 'siemens-com', label: 'Siemens · siemens.com', target: 'https://www.siemens.com/en-us/' },
+      { id: 'mozilla-org', label: 'Mozilla · mozilla.org', target: 'https://www.mozilla.org/en-US/' },
+      { id: 'ferrari-com', label: 'Ferrari · ferrari.com', target: 'https://www.ferrari.com/en-EN' },
+      { id: 'hp-com', label: 'HP · hp.com', target: 'https://www.hp.com/us-en/home.html' }
+    ].map(probe => ({ ...probe, method: 'head', external: true }));
     const byId = id => document.getElementById(id);
     const summary = byId('summary');
     const run = byId('run');
     const copy = byId('copy');
     const download = byId('download');
-    const extended = byId('extended');
-    const extendedSection = byId('extended-section');
     const box = byId('report');
     const timeoutMs = 5500;
     const rows = new Map();
     let report;
 
-    for (const probe of [...probes, ...extendedProbes]) {
+    for (const probe of [...probes, ...externalProbes]) {
       const row = document.createElement('li');
       const name = document.createElement('span');
       const result = document.createElement('span');
@@ -105,7 +101,7 @@
       result.className = 'result';
       result.textContent = 'Не проверено';
       row.append(name, result);
-      const list = probe.extended ? 'extended-results' : probe.method === 'head' ? 'external-results' : 'results';
+      const list = probe.external ? 'external-results' : 'results';
       byId(list).append(row);
       rows.set(probe.id, result);
     }
@@ -139,7 +135,7 @@
         // Cross-origin HEAD confirms a response, but cannot read its status.
         await fetch(target, {
           method: 'HEAD', mode: 'no-cors', credentials: 'omit', cache: 'no-store',
-          redirect: 'manual', referrerPolicy: 'no-referrer', signal: controller.signal
+          redirect: 'follow', referrerPolicy: 'no-referrer', signal: controller.signal
         });
         return 'responded';
       } catch (error) {
@@ -170,39 +166,38 @@
       return JSON.stringify(report, null, 2);
     }
 
-    function showExtended() {
-      extendedSection.hidden = !extended.checked;
-    }
-    extended.addEventListener('change', showExtended);
-    showExtended();
-
     run.addEventListener('click', async () => {
-      run.disabled = copy.disabled = download.disabled = extended.disabled = true;
+      run.disabled = copy.disabled = download.disabled = true;
       box.hidden = true;
       summary.textContent = 'Проверяем…';
       const code = crypto.randomUUID();
-      const selected = extended.checked ? [...probes, ...extendedProbes] : probes;
-      report = { version: 3, code, started_at: new Date().toISOString(), network: byId('network').value, extended: extended.checked, results: [] };
+      const total = probes.length + externalProbes.length;
+      report = { version: 4, code, started_at: new Date().toISOString(), network: byId('network').value, results: [] };
       for (const row of rows.values()) {
         row.className = 'result';
         row.textContent = 'Не проверено';
       }
       const labels = { ok: 'Открывается', responded: 'Есть HTTPS-ответ', timeout: 'Таймаут', unavailable: 'Не загрузилось', http_error: 'Ошибка HTTP', unexpected_response: 'Неожиданный ответ' };
       const checks = { page: () => pageProbe(code), image: probe => imageProbe(probe.target, code), head: probe => httpsProbe(probe.target) };
-      for (const probe of selected) {
+      let completed = 0;
+      async function check(probe) {
         const row = rows.get(probe.id);
-        summary.textContent = 'Проверяем: ' + (report.results.length + 1) + ' из ' + selected.length;
         row.textContent = 'Проверяем…';
         const start = performance.now();
         const status = await checks[probe.method](probe);
         const elapsed_ms = Math.round(performance.now() - start);
-        report.results.push({ endpoint: probe.id, method: probe.method, status, elapsed_ms });
         row.classList.add(status === 'ok' || status === 'responded' ? 'ok' : 'bad');
         row.textContent = labels[status] + ' · ' + (elapsed_ms / 1000).toFixed(2) + ' с';
+        summary.textContent = 'Проверено: ' + (++completed) + ' из ' + total;
+        return { endpoint: probe.id, method: probe.method, status, elapsed_ms };
+      }
+      for (const probe of probes) report.results.push(await check(probe));
+      for (let i = 0; i < externalProbes.length; i += 4) {
+        report.results.push(...await Promise.all(externalProbes.slice(i, i + 4).map(check)));
       }
       report.finished_at = new Date().toISOString();
       summary.textContent = 'Проверка завершена. Код: ' + code.slice(0, 8);
-      run.disabled = copy.disabled = download.disabled = extended.disabled = false;
+      run.disabled = copy.disabled = download.disabled = false;
     });
 
     copy.addEventListener('click', async () => {
