@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://upn.hvactoolbox.app https://www.nlb.si https://www.petrol.si https://www.merkur.si https://www.nintendo.com https://www.samsung.com https://www.nvidia.com https://www.ibm.com https://global.canon https://www.asus.com https://www.lenovo.com https://www.lg.com https://www.logitech.com https://www.nikon.com https://www.oracle.com https://www.garmin.com https://www.bosch.com https://www.siemens.com https://www.mozilla.org https://www.ferrari.com https://www.hp.com https://lg.skylonhost.com https://www.neoserv.si https://www.optimus.si https://si.edisglobal.com https://at.edisglobal.com https://atgrz.edisglobal.com https://www.domenca.com https://siel.si https://si-lg.pfcloud.io https://lg.vmserver.sk https://www.lightstorm.services https://www.host-telecom.com https://serverastra.com https://rackforest.com https://mydataknox.com https://lg.ginernet.com https://speedtest.clouding.io https://noded.cloud https://ipinfo.io; img-src https://open.engnr.dev https://open.engnr.dev:8443 https://lg.skylonhost.com https://www.humanfrog.com https://www.coolhousing.net; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://upn.hvactoolbox.app https://www.nlb.si https://www.petrol.si https://www.merkur.si https://www.nintendo.com https://www.samsung.com https://www.nvidia.com https://www.ibm.com https://global.canon https://www.asus.com https://www.lenovo.com https://www.lg.com https://www.logitech.com https://www.nikon.com https://www.oracle.com https://www.garmin.com https://www.bosch.com https://www.siemens.com https://www.mozilla.org https://www.ferrari.com https://www.hp.com https://lg.skylonhost.com https://www.neoserv.si https://www.optimus.si https://si.edisglobal.com https://at.edisglobal.com https://atgrz.edisglobal.com https://www.domenca.com https://siel.si https://si-lg.pfcloud.io https://lg.vmserver.sk https://www.lightstorm.services https://www.host-telecom.com https://serverastra.com https://rackforest.com https://mydataknox.com https://lg.ginernet.com https://speedtest.clouding.io https://noded.cloud https://ipinfo.io https://script.google.com https://script.googleusercontent.com; img-src https://open.engnr.dev https://open.engnr.dev:8443 https://lg.skylonhost.com https://www.humanfrog.com https://www.coolhousing.net https://docs.google.com https://script.google.com https://script.googleusercontent.com https://ssl.gstatic.com https://www.gstatic.com; base-uri 'none'; form-action 'none'">
   <title>Проверка сети</title>
   <style>
     * { box-sizing: border-box; }
@@ -22,6 +22,11 @@
     button, select, input[type="text"] { font: inherit; color: inherit; min-height: 2.5rem; padding: .35rem .65rem; border: 1px solid #aebeb8; border-radius: 6px; background: #fff; }
     .fields select, .fields input { width: 100%; min-width: 0; max-width: none; }
     .intro, .lookup, .note { margin: .35rem 0 .55rem; font-size: .82rem; color: #465850; }
+    ol.intro { padding-left: 1.25rem; display: grid; gap: .15rem; }
+    ol.intro li { display: list-item; border: 0; padding: 0; font-size: inherit; }
+    #delivery { margin: .5rem 0; border-left: 3px solid #aebeb8; padding: .35rem .65rem; background: #fff; font-size: .9rem; }
+    #delivery.ok { border-color: #15573d; background: #e7f3eb; }
+    #delivery.bad { border-color: #a12621; background: #fff1ef; }
     .lookup { align-items: flex-start; }
     .lookup input { margin-top: .15rem; }
     button { font-size: .875rem; }
@@ -65,9 +70,14 @@
   <main>
     <header class="heading">
       <h1>Проверка сети</h1>
-      <span class="detail">Диагностика VPN / хостингов</span>
+      <span id="invite-status" class="detail">Диагностика VPN / хостингов</span>
     </header>
-    <p class="intro">Выключите VPN. Для проверки мобильного интернета выключите Wi-Fi. Выберите сеть, запустите проверку и пришлите отчёт.</p>
+    <ol class="intro">
+      <li>Выключите VPN. Для мобильного теста выключите Wi-Fi.</li>
+      <li>Выберите сеть, оператора и укажите город.</li>
+      <li>Нажмите «Проверить сеть» и дождитесь завершения.</li>
+      <li>Если отчёт сохранён — больше ничего не нужно. Если нет, скачайте JSON или скопируйте отчёт и пришлите мне в чат.</li>
+    </ol>
     <div class="fields">
       <label>Подключение
         <select id="network" aria-label="Тип подключения">
@@ -103,14 +113,20 @@
     <label class="lookup"><input id="network-lookup" type="checkbox">
       <span>Уточнить ASN и обезличенную подсеть через ipinfo.io (необязательно; полный IP в отчёт не записывается)</span>
     </label>
+    <label class="lookup"><input id="auto-send" type="checkbox" checked>
+      <span>Автоматически отправить диагностический отчёт в приватную Google-таблицу владельца сайта</span>
+    </label>
     <div class="actions" role="group" aria-label="Действия с отчётом">
       <button id="run" class="primary" type="button" aria-label="Проверить сеть">Проверить<span class="button-detail"> сеть</span></button>
       <button id="copy" type="button" aria-label="Скопировать отчёт" disabled>Копировать<span class="button-detail"> отчёт</span></button>
       <button id="download" type="button" aria-label="Скачать отчёт" disabled>Скачать<span class="button-detail"> отчёт</span></button>
     </div>
     <p id="summary" role="status" aria-live="polite"></p>
+    <p id="delivery" role="status" aria-live="polite" hidden></p>
     <h2 id="local-heading">Контроль и наш VPS</h2>
     <ul id="results" aria-labelledby="local-heading"></ul>
+    <h2 id="google-heading">Google · доступность сохранения отчёта</h2>
+    <ul id="google-results" aria-labelledby="google-heading"></ul>
     <h2 id="host-heading">Хостеры · Словения и Австрия</h2>
     <ul id="host-results" aria-labelledby="host-heading"></ul>
     <h2 id="other-host-heading">Хостеры · другие страны</h2>
@@ -123,6 +139,9 @@
   </main>
   <script>
     'use strict';
+    const collectorUrl = '';
+    const inviteValue = new URLSearchParams(location.hash.slice(1)).get('u');
+    const participant = /^[0-9a-f]{32}$/.test(inviteValue || '') ? inviteValue : null;
     const probes = [
       { id: 'github-https', label: 'GitHub Pages', method: 'page', role: 'baseline' },
       { id: 'guide-443', label: 'Наш VPS · 443', method: 'image', role: 'our_server', ipv4: '109.248.43.30', target: 'https://open.engnr.dev/guide-assets/happ.jpg' },
@@ -130,6 +149,11 @@
       { id: 'upn-443', label: 'UPN QR · 443', method: 'head', role: 'our_server', ipv4: '109.248.43.30', target: 'https://upn.hvactoolbox.app/' },
       { id: 'skylon-control', label: 'SkylonHost · тест', method: 'image', role: 'provider_test', asn: 202297, ipv4: '109.248.43.3', target: 'https://lg.skylonhost.com/favicon.ico' }
     ];
+    const googleProbes = [
+      { id: 'google-sheets', label: 'Google Docs / Sheets', method: 'image', target: 'https://docs.google.com/favicon.ico' },
+      { id: 'google-script', label: 'Google Apps Script', method: 'image', target: 'https://script.google.com/favicon.ico' },
+      { id: 'google-content', label: 'Googleusercontent', method: 'image', target: 'https://script.googleusercontent.com/favicon.ico' }
+    ].map(probe => ({ ...probe, role: 'report_storage', group: 'google-results' }));
     const hostProbes = [
       { id: 'neoserv', label: 'NEOSERV · SI', asn: 48894, ipv4: '152.89.233.58', role: 'provider_site', target: 'https://www.neoserv.si/' },
       { id: 'optimus', label: 'Optimus IT · SI', asn: 48894, ipv4: '91.226.99.191', role: 'provider_site', target: 'https://www.optimus.si/sl/vps' },
@@ -181,10 +205,16 @@
     const copy = byId('copy');
     const download = byId('download');
     const box = byId('report');
+    const delivery = byId('delivery');
     const timeoutMs = 8000;
     const rows = new Map();
-    const allProbes = [...probes, ...hostProbes, ...otherHostProbes, ...externalProbes];
+    const allProbes = [...probes, ...googleProbes, ...hostProbes, ...otherHostProbes, ...externalProbes];
     let report;
+    byId('invite-status').textContent = participant ? 'Персональная ссылка' : 'Общая ссылка';
+    if (!collectorUrl) {
+      delivery.hidden = false;
+      delivery.textContent = 'Автосохранение пока не подключено. После проверки скачайте отчёт или скопируйте его.';
+    }
 
     for (const probe of allProbes) {
       const row = document.createElement('li');
@@ -276,6 +306,51 @@
       return JSON.stringify(report, null, 2);
     }
 
+    async function collectorRequest(url, options = {}) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch(url, {
+          ...options, credentials: 'omit', cache: 'no-store', redirect: 'follow',
+          referrerPolicy: 'no-referrer', signal: controller.signal
+        });
+        if (!response.ok) return null;
+        return await response.json();
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function saveReport() {
+      if (!byId('auto-send').checked) return { status: 'not_requested' };
+      if (!collectorUrl) return { status: 'not_configured' };
+      const saved = await collectorRequest(collectorUrl, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify(report)
+      });
+      if (saved && saved.ok === true && saved.code === report.code) {
+        return { status: 'confirmed', confirmed_at: new Date().toISOString() };
+      }
+      if (saved && saved.ok === false) return { status: 'rejected' };
+      // The write may have succeeded even if the redirected response was lost.
+      const receiptUrl = new URL(collectorUrl);
+      receiptUrl.searchParams.set('receipt', report.code);
+      if (participant) receiptUrl.searchParams.set('participant', participant);
+      const receipt = await collectorRequest(receiptUrl);
+      return receipt && receipt.ok === true && receipt.code === report.code
+        ? { status: 'confirmed', confirmed_at: new Date().toISOString() }
+        : { status: 'unconfirmed' };
+    }
+
+    function showDelivery(result) {
+      delivery.className = result.status === 'confirmed' ? 'ok' : 'bad';
+      delivery.textContent = result.status === 'confirmed'
+        ? 'Отчёт сохранён. Ничего дополнительно отправлять не нужно.'
+        : 'Сохранение не подтверждено. Нажмите «Скачать отчёт» или «Копировать отчёт» и пришлите его в чат.';
+    }
+
     async function lookupNetwork() {
       if (!byId('network-lookup').checked) return { status: 'not_requested' };
       const controller = new AbortController();
@@ -302,11 +377,13 @@
       run.disabled = copy.disabled = download.disabled = true;
       box.hidden = true;
       summary.textContent = 'Проверяем…';
+      delivery.hidden = true;
+      delivery.className = '';
       const code = crypto.randomUUID();
       const total = allProbes.length;
-      const fields = [...document.querySelectorAll('.fields input, .fields select, #network-lookup')];
+      const fields = [...document.querySelectorAll('.fields input, .fields select, #network-lookup, #auto-send')];
       report = {
-        version: 6, code, started_at: new Date().toISOString(), network: byId('network').value,
+        version: 7, code, participant, started_at: new Date().toISOString(), network: byId('network').value,
         operator: byId('operator').value, region: byId('region').value.trim(), vpn: byId('vpn').value,
         browser: { user_agent: navigator.userAgent, language: navigator.language,
           time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
@@ -353,9 +430,16 @@
         report.finished_at = new Date().toISOString();
         const passed = report.results.filter(result => successful(result.status)).length;
         summary.textContent = 'Готово: ' + passed + ' из ' + total + ' ответили. Код: ' + code.slice(0, 8);
+        delivery.hidden = false;
+        delivery.textContent = 'Сохраняем отчёт…';
+        report.delivery = await saveReport();
+        showDelivery(report.delivery);
       } catch (error) {
         report.error = 'test_interrupted';
         report.finished_at = new Date().toISOString();
+        report.delivery = { status: 'unconfirmed' };
+        delivery.hidden = false;
+        showDelivery(report.delivery);
         summary.textContent = 'Проверка прервана. Можно сохранить частичный отчёт.';
       } finally {
         fields.forEach(field => { field.disabled = false; });
