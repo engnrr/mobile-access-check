@@ -139,7 +139,7 @@
   </main>
   <script>
     'use strict';
-    const collectorUrl = '';
+    const collectorUrl = 'https://script.google.com/macros/s/AKfycbwXE3SJ-M0sJL8yaQxNlXDqoH4zrS6xI_kXcWlEuVHtfHEHQcVmKdokVOY6wxL6PGaZQA/exec';
     const inviteValue = new URLSearchParams(location.hash.slice(1)).get('u');
     const participant = /^[0-9a-f]{32}$/.test(inviteValue || '') ? inviteValue : null;
     const probes = [
