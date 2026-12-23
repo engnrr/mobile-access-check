@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://upn.hvactoolbox.app https://www.nlb.si https://www.petrol.si https://www.merkur.si https://www.nintendo.com https://www.samsung.com https://www.nvidia.com https://www.ibm.com https://global.canon https://www.asus.com https://www.lenovo.com https://www.lg.com https://www.logitech.com https://www.nikon.com https://www.oracle.com https://www.garmin.com https://www.bosch.com https://www.siemens.com https://www.mozilla.org https://www.ferrari.com https://www.hp.com; img-src https://open.engnr.dev https://open.engnr.dev:8443; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://upn.hvactoolbox.app https://www.nlb.si https://www.petrol.si https://www.merkur.si https://www.nintendo.com https://www.samsung.com https://www.nvidia.com https://www.ibm.com https://global.canon https://www.asus.com https://www.lenovo.com https://www.lg.com https://www.logitech.com https://www.nikon.com https://www.oracle.com https://www.garmin.com https://www.bosch.com https://www.siemens.com https://www.mozilla.org https://www.ferrari.com https://www.hp.com https://lg.skylonhost.com https://www.neoserv.si https://www.optimus.si https://si.edisglobal.com https://at.edisglobal.com https://atgrz.edisglobal.com https://www.domenca.com https://siel.si https://si-lg.pfcloud.io https://lg.vmserver.sk https://www.lightstorm.services https://www.host-telecom.com https://serverastra.com https://rackforest.com https://mydataknox.com https://lg.ginernet.com https://speedtest.clouding.io https://noded.cloud https://ipinfo.io; img-src https://open.engnr.dev https://open.engnr.dev:8443 https://lg.skylonhost.com https://www.humanfrog.com https://www.coolhousing.net; base-uri 'none'; form-action 'none'">
   <title>Проверка сети</title>
   <style>
     * { box-sizing: border-box; }
@@ -17,7 +17,13 @@
     .heading, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
     .heading { justify-content: space-between; margin-bottom: .45rem; }
     label { display: flex; align-items: center; gap: .4rem; font-size: .875rem; }
-    button, select { font: inherit; color: inherit; min-height: 2.5rem; padding: .35rem .65rem; border: 1px solid #aebeb8; border-radius: 6px; background: #fff; }
+    .fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; margin-bottom: .5rem; }
+    .fields label { display: grid; gap: .15rem; min-width: 0; }
+    button, select, input[type="text"] { font: inherit; color: inherit; min-height: 2.5rem; padding: .35rem .65rem; border: 1px solid #aebeb8; border-radius: 6px; background: #fff; }
+    .fields select, .fields input { width: 100%; min-width: 0; max-width: none; }
+    .intro, .lookup, .note { margin: .35rem 0 .55rem; font-size: .82rem; color: #465850; }
+    .lookup { align-items: flex-start; }
+    .lookup input { margin-top: .15rem; }
     button { font-size: .875rem; }
     button { cursor: pointer; }
     button.primary { background: #15573d; color: #fff; border-color: #15573d; }
@@ -26,6 +32,8 @@
     ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 .85rem; list-style: none; margin: 0; padding: 0; }
     li { display: grid; align-content: start; padding: .12rem; border-bottom: 1px solid #cad7d1; font-size: .875rem; line-height: 1.25; overflow-wrap: anywhere; }
     .name { font-weight: 600; }
+    .name a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+    .detail { color: #56685f; font-size: .75rem; }
     .result { color: #465850; }
     .ok { color: #15573d; }
     .bad { color: #a12621; }
@@ -36,6 +44,7 @@
       main { padding: .65rem .75rem; }
       h1 { font-size: 1.35rem; }
       ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .6rem; }
+      .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
       button { padding-inline: .25rem; }
       select { max-width: 9rem; padding-inline: .4rem; }
@@ -45,7 +54,7 @@
       @page { size: A4; margin: 12mm; }
       body { background: white; }
       main { max-width: none; padding: 0; }
-      .actions, .manual, textarea { display: none !important; }
+      .actions, .manual, .lookup, textarea { display: none !important; }
       ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       li, h2 { break-inside: avoid; }
       h2 { break-after: avoid; }
@@ -56,14 +65,44 @@
   <main>
     <header class="heading">
       <h1>Проверка сети</h1>
-      <label><span class="button-detail">Подключение</span>
+      <span class="detail">Диагностика VPN / хостингов</span>
+    </header>
+    <p class="intro">Выключите VPN. Для проверки мобильного интернета выключите Wi-Fi. Выберите сеть, запустите проверку и пришлите отчёт.</p>
+    <div class="fields">
+      <label>Подключение
         <select id="network" aria-label="Тип подключения">
           <option value="unspecified">Не указано</option>
           <option value="mobile">Мобильная сеть</option>
           <option value="wifi">Wi-Fi</option>
+          <option value="wired">Кабель</option>
         </select>
       </label>
-    </header>
+      <label>Оператор
+        <select id="operator">
+          <option value="unspecified">Не указано</option>
+          <option value="t2">T2 / Tele2</option>
+          <option value="mts">МТС</option>
+          <option value="megafon">МегаФон</option>
+          <option value="beeline">Билайн</option>
+          <option value="yota">Yota</option>
+          <option value="rostelecom">Ростелеком</option>
+          <option value="other">Другой</option>
+        </select>
+      </label>
+      <label>Город / регион
+        <input id="region" type="text" maxlength="80" placeholder="Например, Москва" autocomplete="off">
+      </label>
+      <label>VPN
+        <select id="vpn">
+          <option value="unspecified">Не указано</option>
+          <option value="off">Выключен</option>
+          <option value="on">Включён</option>
+        </select>
+      </label>
+    </div>
+    <label class="lookup"><input id="network-lookup" type="checkbox">
+      <span>Уточнить ASN и обезличенную подсеть через ipinfo.io (необязательно; полный IP в отчёт не записывается)</span>
+    </label>
     <div class="actions" role="group" aria-label="Действия с отчётом">
       <button id="run" class="primary" type="button" aria-label="Проверить сеть">Проверить<span class="button-detail"> сеть</span></button>
       <button id="copy" type="button" aria-label="Скопировать отчёт" disabled>Копировать<span class="button-detail"> отчёт</span></button>
@@ -72,19 +111,48 @@
     <p id="summary" role="status" aria-live="polite"></p>
     <h2 id="local-heading">Контроль и наш VPS</h2>
     <ul id="results" aria-labelledby="local-heading"></ul>
+    <h2 id="host-heading">Хостеры · Словения и Австрия</h2>
+    <ul id="host-results" aria-labelledby="host-heading"></ul>
+    <h2 id="other-host-heading">Хостеры · другие страны</h2>
+    <ul id="other-host-results" aria-labelledby="other-host-heading"></ul>
     <h2 id="external-heading">20 внешних сайтов · прямой HTTPS</h2>
     <ul id="external-results" aria-labelledby="external-heading"></ul>
+    <p class="note">«Есть ответ» означает, что HTTPS-запрос получил ответ от сайта, а не что VPN гарантированно работает. IP — справочный адрес, не измеренный браузером. «Сайт/CDN» не подтверждает доступность сети VPS. Браузер не выполняет ping и проверки произвольных TCP/UDP-портов.</p>
     <p class="manual"><a href="https://www.amd.com/en.html" target="_blank" rel="noopener noreferrer">AMD · открыть отдельно</a></p>
     <textarea id="report" readonly hidden aria-label="Текст отчёта"></textarea>
   </main>
   <script>
     'use strict';
     const probes = [
-      { id: 'github-https', label: 'GitHub Pages', method: 'page' },
-      { id: 'guide-443', label: 'Инструкция · 443', method: 'image', target: 'https://open.engnr.dev/guide-assets/happ.jpg' },
-      { id: 'guide-8443', label: 'Инструкция · 8443', method: 'image', target: 'https://open.engnr.dev:8443/guide-assets/happ.jpg' },
-      { id: 'upn-443', label: 'UPN QR · 443', method: 'head', target: 'https://upn.hvactoolbox.app/' }
+      { id: 'github-https', label: 'GitHub Pages', method: 'page', role: 'baseline' },
+      { id: 'guide-443', label: 'Наш VPS · 443', method: 'image', role: 'our_server', ipv4: '109.248.43.30', target: 'https://open.engnr.dev/guide-assets/happ.jpg' },
+      { id: 'guide-8443', label: 'Наш VPS · 8443', method: 'image', role: 'our_server', ipv4: '109.248.43.30', target: 'https://open.engnr.dev:8443/guide-assets/happ.jpg' },
+      { id: 'upn-443', label: 'UPN QR · 443', method: 'head', role: 'our_server', ipv4: '109.248.43.30', target: 'https://upn.hvactoolbox.app/' },
+      { id: 'skylon-control', label: 'SkylonHost · тест', method: 'image', role: 'provider_test', asn: 202297, ipv4: '109.248.43.3', target: 'https://lg.skylonhost.com/favicon.ico' }
     ];
+    const hostProbes = [
+      { id: 'neoserv', label: 'NEOSERV · SI', asn: 48894, ipv4: '152.89.233.58', role: 'provider_site', target: 'https://www.neoserv.si/' },
+      { id: 'optimus', label: 'Optimus IT · SI', asn: 48894, ipv4: '91.226.99.191', role: 'provider_site', target: 'https://www.optimus.si/sl/vps' },
+      { id: 'edis-si', label: 'EDIS · SI', asn: 48894, ipv4: '192.71.244.10', role: 'provider_test', target: 'https://si.edisglobal.com/' },
+      { id: 'domenca', label: 'Domenca · SI', asn: 48894, ipv4: '195.206.229.69', role: 'provider_site', target: 'https://www.domenca.com/' },
+      { id: 'siel', label: 'SIEL · SI', asn: 51790, ipv4: '185.97.52.222', role: 'provider_site', target: 'https://siel.si/' },
+      { id: 'hfcloud', label: 'HF Cloud · SI', asn: 60435, ipv4: '185.29.16.170', role: 'provider_site', method: 'image', target: 'https://www.humanfrog.com/favicon.ico' },
+      { id: 'pfcloud-si', label: 'Pfcloud · SI', asn: 51396, ipv4: '176.65.134.253', role: 'provider_test', target: 'https://si-lg.pfcloud.io/' },
+      { id: 'edis-at-vienna', label: 'EDIS · Вена', asn: 57169, ipv4: '149.154.154.90', role: 'provider_test', target: 'https://at.edisglobal.com/' },
+      { id: 'edis-at-graz', label: 'EDIS · Грац', asn: 57169, ipv4: '151.236.30.10', role: 'provider_test', target: 'https://atgrz.edisglobal.com/' },
+      { id: 'noded-at', label: 'NODED · AT', asn: 60982, role: 'site_only', target: 'https://noded.cloud/looking-glass' }
+    ].map(probe => ({ method: 'head', ...probe, group: 'host-results' }));
+    const otherHostProbes = [
+      { id: 'vmserver', label: 'VMServer · SK', asn: 61335, ipv4: '91.242.163.10', role: 'provider_test', target: 'https://lg.vmserver.sk/' },
+      { id: 'lightstorm', label: 'LightStorm · SK', asn: 42005, ipv4: '92.240.232.100', role: 'provider_site', target: 'https://www.lightstorm.services/' },
+      { id: 'host-telecom', label: 'Host-Telecom · CZ', asn: 51248, ipv4: '158.255.39.53', role: 'provider_site', target: 'https://www.host-telecom.com/' },
+      { id: 'coolhousing', label: 'Coolhousing · CZ', asn: 35592, role: 'site_only', method: 'image', target: 'https://www.coolhousing.net/wp-content/uploads/2025/08/cropped-favicon-32x32.png' },
+      { id: 'serverastra', label: 'ServerAstra · HU', asn: 56322, ipv4: '91.219.236.5', role: 'provider_site', target: 'https://serverastra.com/' },
+      { id: 'rackforest', label: 'RackForest · HU', asn: 62214, role: 'site_only', target: 'https://rackforest.com/' },
+      { id: 'mydataknox', label: 'MyDataKnox · HR', asn: 61211, ipv4: '185.15.29.214', role: 'provider_site', target: 'https://mydataknox.com/' },
+      { id: 'ginernet', label: 'GINERNET · ES', asn: 59432, ipv4: '188.213.6.40', role: 'provider_test', target: 'https://lg.ginernet.com/' },
+      { id: 'clouding', label: 'Clouding · ES', asn: 49635, ipv4: '93.189.93.145', role: 'provider_test', target: 'https://speedtest.clouding.io/index' }
+    ].map(probe => ({ method: 'head', ...probe, group: 'other-host-results' }));
     const externalProbes = [
       { id: 'nlb-si', label: 'NLB · nlb.si', target: 'https://www.nlb.si/' },
       { id: 'petrol-si', label: 'Petrol · petrol.si', target: 'https://www.petrol.si/' },
@@ -106,27 +174,44 @@
       { id: 'mozilla-org', label: 'Mozilla · mozilla.org', target: 'https://www.mozilla.org/en-US/' },
       { id: 'ferrari-com', label: 'Ferrari · ferrari.com', target: 'https://www.ferrari.com/en-EN' },
       { id: 'hp-com', label: 'HP · hp.com', target: 'https://www.hp.com/us-en/home.html' }
-    ].map(probe => ({ ...probe, method: 'head', external: true }));
+    ].map(probe => ({ ...probe, method: 'head', role: 'sni_candidate', group: 'external-results' }));
     const byId = id => document.getElementById(id);
     const summary = byId('summary');
     const run = byId('run');
     const copy = byId('copy');
     const download = byId('download');
     const box = byId('report');
-    const timeoutMs = 5500;
+    const timeoutMs = 8000;
     const rows = new Map();
+    const allProbes = [...probes, ...hostProbes, ...otherHostProbes, ...externalProbes];
     let report;
 
-    for (const probe of [...probes, ...externalProbes]) {
+    for (const probe of allProbes) {
       const row = document.createElement('li');
       const name = document.createElement('span');
       const result = document.createElement('span');
       name.className = 'name';
-      name.textContent = probe.external ? new URL(probe.target).hostname.replace(/^www\./, '') : probe.label;
+      const shortName = probe.role === 'sni_candidate' ? new URL(probe.target).hostname.replace(/^www\./, '') : probe.label;
+      if (probe.target) {
+        const link = document.createElement('a');
+        link.href = probe.target;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = shortName;
+        name.append(link);
+      } else {
+        name.textContent = shortName;
+      }
       result.className = 'result';
       result.textContent = 'Не проверено';
       row.append(name, result);
-      const list = probe.external ? 'external-results' : 'results';
+      if (probe.ipv4 || probe.role === 'site_only') {
+        const detail = document.createElement('span');
+        detail.className = 'detail';
+        detail.textContent = probe.role === 'site_only' ? 'Сайт/CDN, не IP VPS' : probe.ipv4 + (probe.role === 'provider_site' ? ' · сайт' : '');
+        row.append(detail);
+      }
+      const list = probe.group || 'results';
       byId(list).append(row);
       rows.set(probe.id, result);
     }
@@ -141,7 +226,7 @@
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const response = await fetch(freshUrl('./', code), {
+        const response = await fetch(freshUrl(location.pathname, code), {
           cache: 'no-store', credentials: 'omit', signal: controller.signal, redirect: 'error'
         });
         if (!response.ok) return 'http_error';
@@ -158,11 +243,11 @@
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         // Cross-origin HEAD confirms a response, but cannot read its status.
-        await fetch(target, {
+        const response = await fetch(target, {
           method: 'HEAD', mode: 'no-cors', credentials: 'omit', cache: 'no-store',
           redirect: 'follow', referrerPolicy: 'no-referrer', signal: controller.signal
         });
-        return 'responded';
+        return response.type === 'opaqueredirect' ? 'redirected' : 'responded';
       } catch (error) {
         return error.name === 'AbortError' ? 'timeout' : 'unavailable';
       } finally {
@@ -191,38 +276,91 @@
       return JSON.stringify(report, null, 2);
     }
 
+    async function lookupNetwork() {
+      if (!byId('network-lookup').checked) return { status: 'not_requested' };
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch('https://ipinfo.io/json', {
+          credentials: 'omit', cache: 'no-store', signal: controller.signal, redirect: 'error'
+        });
+        if (!response.ok) return { status: 'http_error', http_status: response.status };
+        const data = await response.json();
+        const asn = String(data.org || '').match(/^AS\d+/)?.[0] || null;
+        const parts = String(data.ip || '').split('.');
+        const subnet = parts.length === 4 && parts.every(p => /^\d{1,3}$/.test(p) && Number(p) <= 255)
+          ? parts.slice(0, 3).join('.') + '.0/24' : null;
+        return { status: 'ok', asn, ipv4_prefix: subnet, country: data.country || null, region: data.region || null };
+      } catch (error) {
+        return { status: error.name === 'AbortError' ? 'timeout' : 'unavailable' };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     run.addEventListener('click', async () => {
       run.disabled = copy.disabled = download.disabled = true;
       box.hidden = true;
       summary.textContent = 'Проверяем…';
       const code = crypto.randomUUID();
-      const total = probes.length + externalProbes.length;
-      report = { version: 5, code, started_at: new Date().toISOString(), network: byId('network').value, results: [] };
+      const total = allProbes.length;
+      const fields = [...document.querySelectorAll('.fields input, .fields select, #network-lookup')];
+      report = {
+        version: 6, code, started_at: new Date().toISOString(), network: byId('network').value,
+        operator: byId('operator').value, region: byId('region').value.trim(), vpn: byId('vpn').value,
+        browser: { user_agent: navigator.userAgent, language: navigator.language,
+          time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
+          effective_type: navigator.connection?.effectiveType || null },
+        timeout_ms: timeoutMs, results: []
+      };
+      const networkLookup = lookupNetwork();
+      fields.forEach(field => { field.disabled = true; });
       for (const row of rows.values()) {
         row.className = 'result';
         row.textContent = 'Не проверено';
       }
-      const labels = { ok: 'Доступно', responded: 'Есть ответ', timeout: 'Таймаут', unavailable: 'Нет ответа', http_error: 'Ошибка HTTP', unexpected_response: 'Иной ответ' };
-      const checks = { page: () => pageProbe(code), image: probe => imageProbe(probe.target, code), head: probe => httpsProbe(probe.target) };
+      const labels = { ok: 'Доступно', responded: 'Есть ответ', redirected: 'Есть ответ (переход)', timeout: 'Таймаут', unavailable: 'Нет ответа', http_error: 'Ошибка HTTP', unexpected_response: 'Иной ответ' };
+      const checks = { page: (_, nonce) => pageProbe(nonce), image: (probe, nonce) => imageProbe(probe.target, nonce), head: probe => httpsProbe(probe.target) };
+      const successful = status => ['ok', 'responded', 'redirected'].includes(status);
       let completed = 0;
       async function check(probe) {
         const row = rows.get(probe.id);
         row.textContent = 'Проверяем…';
-        const start = performance.now();
-        const status = await checks[probe.method](probe);
-        const elapsed_ms = Math.round(performance.now() - start);
-        row.classList.add(status === 'ok' || status === 'responded' ? 'ok' : 'bad');
+        let status, elapsed_ms;
+        const attempts = [];
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const started_at = new Date().toISOString();
+          const start = performance.now();
+          status = await checks[probe.method](probe, code + '-' + attempt);
+          elapsed_ms = Math.round(performance.now() - start);
+          attempts.push({ started_at, status, elapsed_ms });
+          if (status !== 'timeout' && status !== 'unavailable') break;
+        }
+        row.classList.add(successful(status) ? 'ok' : 'bad');
         row.textContent = labels[status] + ' · ' + (elapsed_ms / 1000).toFixed(2) + ' с';
+        if (attempts.length > 1) row.textContent += ' (повтор)';
         summary.textContent = 'Проверено: ' + (++completed) + ' из ' + total;
-        return { endpoint: probe.id, method: probe.method, status, elapsed_ms };
+        const target = probe.target || location.origin + location.pathname;
+        return { endpoint: probe.id, target, role: probe.role, method: probe.method,
+          provider_asn: probe.asn || null, reference_ipv4: probe.ipv4 || null,
+          status, elapsed_ms, attempts };
       }
-      for (const probe of probes) report.results.push(await check(probe));
-      for (let i = 0; i < externalProbes.length; i += 4) {
-        report.results.push(...await Promise.all(externalProbes.slice(i, i + 4).map(check)));
+      try {
+        for (let i = 0; i < allProbes.length; i += 4) {
+          report.results.push(...await Promise.all(allProbes.slice(i, i + 4).map(check)));
+        }
+        report.network_lookup = await networkLookup;
+        report.finished_at = new Date().toISOString();
+        const passed = report.results.filter(result => successful(result.status)).length;
+        summary.textContent = 'Готово: ' + passed + ' из ' + total + ' ответили. Код: ' + code.slice(0, 8);
+      } catch (error) {
+        report.error = 'test_interrupted';
+        report.finished_at = new Date().toISOString();
+        summary.textContent = 'Проверка прервана. Можно сохранить частичный отчёт.';
+      } finally {
+        fields.forEach(field => { field.disabled = false; });
+        run.disabled = copy.disabled = download.disabled = false;
       }
-      report.finished_at = new Date().toISOString();
-      summary.textContent = 'Проверка завершена. Код: ' + code.slice(0, 8);
-      run.disabled = copy.disabled = download.disabled = false;
     });
 
     copy.addEventListener('click', async () => {
